@@ -194,9 +194,11 @@
         var im = img(urls[at++]);
         var cell = h('div', { class: 'im', style: '--r:1.5' }, im);
         (function (cell, im) {
-          im.addEventListener('load', function () {
+          function fit() {
             if (im.naturalWidth && im.naturalHeight) cell.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(4));
-          });
+          }
+          im.addEventListener('load', fit);
+          if (im.complete) fit();
         })(cell, im);
         row.appendChild(cell);
       }
@@ -210,7 +212,7 @@
     pr.credits.forEach(function (c) {
       cols.appendChild(h('div', null, h('div', { class: 'lab', text: c[0] }), h('div', { class: 'tx pre', text: c[1] })));
     });
-    return h('section', { class: 'cred' }, h('h2', { text: 'Credits' }), cols);
+    return h('section', { class: 'cred' }, h('h2', { text: pr.name }), cols);
   }
 
   function endRow(slug) {
@@ -320,7 +322,7 @@
     window.__slideKey = null;
     var hsh = location.hash.replace(/^#\/?/, '');
     var p = hsh.split('/');
-    if (!hsh || hsh === '') return home();
+    if (!hsh || hsh === '') { if (location.hash) history.replaceState(null, '', location.pathname + location.search); return home(); }
     if (p[0] === 'work') return work();
     if (p[0] === 'info') return info();
     if (p[0] === 'contact') return contact();
