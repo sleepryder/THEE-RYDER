@@ -3,7 +3,7 @@ window.SITE = {
  "email": "worktheeryder@gmail.com",
  "links": {
   "instagram": "https://www.instagram.com/theeryder/",
-  "behance": "https://www.behance.net/",
+  "behance": "https://www.behance.net/valeriiyeromen1",
   "web": "#/"
  },
  "home": {
@@ -259,8 +259,8 @@ window.SITE = {
       ]
      ],
      "text": "“Real Price of a Crisp” is an early project in which the artist first outlines the method that would become central to her practice: transforming a trivial object into the raw material of a pseudo-scientific investigation that simultaneously foregrounds the absurdity of the research gesture itself and raises questions about the nature of documentation.\n\nThe object of inquiry is a packet of salted crisps. The artist systematically measured each crisp in the package, scanned the instruments used in the “scientific experiment”, and documented the entire process as a simulation of academic procedure. The outcome was a large-format photogram of a single crisp, visually recalling the surface of the moon, and a photograph of the grease that seeped through the paper, producing a texture that evokes imagery of deep space.\n\nThe monotony of leafing through near-identical pages of the “study”, in which minor variations in crisp size are treated as scientifically significant, generates an ironic effect: the scale of the gesture enters into absurd contrast with the triviality of the object. The work points to the mechanism by which every human impulse toward accumulation, classification and control reproduces itself regardless of what it is applied to.",
-     "folder": "",
-     "count": 0
+     "folder": "crisp",
+     "count": 4
     }
    ],
    "folder": null
