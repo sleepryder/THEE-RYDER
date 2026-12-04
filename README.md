@@ -1,1 +1,0 @@
-# THEE-RYDER
