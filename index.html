@@ -1,26 +1,173 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Thee Ryder | Photography, art direction and moving image</title>
-<meta name="description" content="Thee Ryder is a multidisciplinary artist based in Bratislava. Fashion, editorial and research-based work, from concept to final delivery.">
-<link rel="canonical" href="https://theeryder.com/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Thee Ryder">
-<meta property="og:title" content="Thee Ryder | Photography, art direction and moving image"><meta property="og:description" content="Thee Ryder is a multidisciplinary artist based in Bratislava. Fashion, editorial and research-based work, from concept to final delivery.">
-<meta property="og:url" content="https://theeryder.com/">
-<meta property="og:image" content="https://theeryder.com/img/i-am-not-but-i-am/165.webp"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#000000">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap">
-<link rel="stylesheet" href="/css/site.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thee Ryder</title>
+<meta name="description" content="Thee Ryder. Photography, art direction and research.">
+<link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a0a; --grey:#707070; --blue:#0033ff; --bg:#fff;
+  --pad:40px; --gap:24px; --sec:120px;
+  --s:calc(min(100vw, 1440px) / 1440);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Archivo',Arial,sans-serif;font-weight:400;font-size:17px;line-height:1.1;text-transform:uppercase;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-transform:inherit}
+.pre{white-space:pre-line}
+.grey{color:var(--grey)}
+#app{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:1440px;margin:0 auto}
 
+/* header */
+.hd{display:flex;justify-content:space-between;align-items:flex-start;padding:34px var(--pad) 0;max-width:1440px;margin:0 auto;width:100%;font-size:14px;line-height:15px}
+.brand{letter-spacing:.22em;font-weight:500}
+.nav{display:flex;gap:40px}
+.nav a{color:var(--grey);position:relative;padding-bottom:9px}
+.nav a.on{color:var(--ink)}
+.nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--blue)}
+.menu-btn{display:none;font-size:14px}
+.overlay{position:fixed;inset:0;background:#fff;z-index:20;display:none;flex-direction:column;padding:34px 20px}
+.overlay.open{display:flex}
+.overlay .top{display:flex;justify-content:space-between;font-size:14px}
+.overlay nav{margin-top:80px;display:flex;flex-direction:column;gap:20px;font-size:32px}
+
+/* footer */
+.ft{display:flex;justify-content:space-between;align-items:baseline;padding:var(--sec) var(--pad) 70px;max-width:1440px;margin:0 auto;width:100%;font-size:13px}
+.ft .c{color:var(--grey)}
+.ft .l{display:flex;gap:40px}
+
+/* home */
+.home{position:fixed;inset:0;background:#000 center/cover no-repeat;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad)}
+.home a.big{font-size:clamp(40px,6.4vw,92px);font-weight:300;transform:scale(.78,1.6);line-height:1}
+.home a.big:first-child{transform-origin:left center}
+.home a.big:last-child{transform-origin:right center}
+.home .hint{position:absolute;left:0;right:0;bottom:48%;text-align:center;font-size:13px;letter-spacing:.02em}
+.hd.on-home{display:none}
+
+/* work */
+.slide{position:relative;height:calc(650 * var(--s));margin:calc(40 * var(--s)) var(--pad) 0}
+.slide .frame{position:absolute;left:50%;top:0;transform:translateX(-50%);width:calc(520 * var(--s));height:calc(650 * var(--s));background:#f0f0f0;overflow:hidden}
+.slide img{width:100%;height:100%;object-fit:cover}
+.slide .arrow{position:absolute;top:50%;color:var(--blue);font-size:18px;padding:12px;transform:translateY(-50%)}
+.slide .arrow.prev{left:-12px}.slide .arrow.next{right:-12px}
+.scatter{position:relative;margin-top:calc(80 * var(--s))}
+.tile{position:absolute;left:calc(var(--x) * var(--s));top:calc(var(--y) * var(--s));width:calc(var(--w) * var(--s))}
+.tile .im{width:100%;aspect-ratio:var(--w)/var(--h);background:#f0f0f0;overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile .lb{margin-top:14px;text-align:center;font-size:11px;letter-spacing:.12em;line-height:1.15;white-space:pre-line}
+
+/* project gallery */
+.gal{margin:0 var(--pad)}
+.row{display:flex;gap:var(--gap)}
+.row + .row{margin-top:var(--gap)}
+.row .im{flex:var(--r) 1 0;aspect-ratio:var(--r);background:#f0f0f0;overflow:hidden;min-width:0}
+.row img{width:100%;height:100%;object-fit:cover}
+.proj-top{margin-top:47px}
+.cred{margin:96px var(--pad) 0}
+.cred h2,.arch h2{font-size:44px;font-weight:400;line-height:1.2}
+.cred .cols{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:30px;margin-top:44px}
+.cred .lab{font-size:11px;color:var(--grey);margin-bottom:14px;letter-spacing:.04em}
+.cred .tx{font-size:15px;line-height:1.2}
+.endrow{display:flex;justify-content:space-between;margin:96px var(--pad) 0;font-size:26px}
+.arch{margin:96px var(--pad) 0}
+.arch.first{margin-top:47px}
+.arch .hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:32px}
+.arch .meta{font-size:11px;color:var(--grey);white-space:pre}
+.arch .gal{margin:0}
+
+/* university */
+.u-intro{margin:74px var(--pad) 0;font-size:20px;line-height:1.15;max-width:760px}
+.u-block{margin-top:var(--sec)}
+.u-block:first-of-type{margin-top:60px}
+.u-hd{display:flex;justify-content:space-between;align-items:flex-end;margin:0 var(--pad) 24px}
+.u-hd h2{font-size:clamp(30px,7.2vw,104px);font-weight:400;line-height:1;overflow-wrap:anywhere}
+.u-hd .yr{font-size:13px}
+.u-body{display:grid;grid-template-columns:600px 1fr;gap:0;margin:72px var(--pad) 0}
+.u-meta .r{display:flex;margin-bottom:16px;line-height:1.15}
+.u-meta .k{width:150px;flex:none;font-size:11px;color:var(--grey);padding-top:3px}
+.u-meta .v{font-size:15px;width:250px}
+.u-text{font-size:20px;line-height:1.15;max-width:760px}
+
+/* info */
+.i-top{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin:74px var(--pad) 0;font-size:20px}
+.i-bio{grid-column:1 / span 2;max-width:700px;line-height:1.15}
+.i-links{grid-column:4;display:flex;flex-direction:column;gap:12px;font-size:17px}
+.sec{margin:var(--sec) var(--pad) 0}
+.sec h2{font-size:30px;font-weight:400;line-height:1.1;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:48px 30px}
+.grid.plain{row-gap:56px}
+.cell .d{font-size:14px;color:var(--grey);margin-bottom:6px}
+.cell .t{font-size:17px;line-height:1.1}
+.cell .s{font-size:14px;color:var(--grey);margin-top:4px;line-height:1.2}
+.cell.pair .d{margin-bottom:6px}
+
+/* contact */
+.contact{min-height:calc(100vh - 220px);display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad) 0 15.3%}
+.contact .mail{font-size:clamp(20px,5.8vw,84px);line-height:1.05;word-break:break-all}
+.contact .row3{display:flex;justify-content:space-between;margin-top:40px;font-size:clamp(12px,1.8vw,26px)}
+
+/* mobile */
+@media (max-width:760px){
+  :root{--pad:20px;--gap:10px;--sec:72px}
+  body{font-size:15px}
+  .nav{display:none}
+  .menu-btn{display:block}
+  .hd{padding-top:22px}
+  .ft{flex-direction:column;gap:14px;padding-bottom:40px;font-size:12px}
+  .ft .l{gap:20px;flex-wrap:wrap}
+  .home a.big{font-size:44px}
+  .slide{height:420px;margin-top:60px}
+  .slide .frame{width:250px;height:313px;top:0}
+  .scatter{position:static;display:flex;flex-direction:column;gap:48px;margin:72px var(--pad) 0}
+  .tile{position:static;width:100%}
+  .tile .im{aspect-ratio:auto;height:206px}
+  .tile.n{width:calc(50% - 5px)}
+  .tile.r{align-self:flex-end}
+  .tile.l{align-self:flex-start}
+  .tile.wide .im{height:auto;aspect-ratio:var(--w)/var(--h)}
+  .tile .lb{font-size:11px}
+  .row{flex-wrap:wrap}
+  .row.many .im{flex:0 0 calc(50% - 5px);aspect-ratio:var(--r)}
+  .row.many .im:nth-child(odd):last-child{flex-basis:calc(50% - 5px)}
+  .proj-top{margin-top:34px}
+  .cred{margin-top:72px}
+  .cred h2,.arch h2{font-size:32px}
+  .cred .cols{grid-template-columns:1fr;gap:28px;margin-top:28px}
+  .endrow{font-size:18px;margin-top:64px}
+  .arch{margin-top:64px}.arch.first{margin-top:34px}
+  .arch .hdr{flex-direction:column;gap:8px;align-items:flex-start;margin-bottom:20px}
+  .u-intro{font-size:15px;margin-top:50px}
+  .u-hd h2{font-size:28px;white-space:normal}
+  .u-body{grid-template-columns:1fr;margin-top:40px;gap:36px}
+  .u-meta .k{width:110px}.u-meta .v{width:auto;flex:1;font-size:14px}
+  .u-text{font-size:15px}
+  .i-top{grid-template-columns:1fr;gap:24px;margin-top:50px;font-size:17px}
+  .i-bio{grid-column:1;max-width:none}
+  .i-links{grid-column:1;font-size:15px}
+  .sec h2{font-size:24px;margin-bottom:24px}
+  .grid{grid-template-columns:1fr;gap:28px}
+  .grid.plain{grid-template-columns:1fr 1fr;gap:20px 10px}
+  .grid.plain .cell .t{font-size:15px}
+  .contact{padding:0 var(--pad);min-height:calc(100vh - 180px)}
+  .contact .row3{margin-top:24px}
+}
+</style>
 </head>
-<body class="home">
-<a class="skip" href="#main">Skip to content</a>
-<div class="hero-bg"><img src="/img/i-am-not-but-i-am/165.webp" alt="" fetchpriority="high"></div><header class="top"><a class="brand" href="/">Thee Ryder</a><button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button><nav class="nav" id="nav" aria-label="Main"><a href="/work/">Work</a><a href="/info/">Info</a><a href="/contact/">Contact</a></nav></header><main id="main" class="home-main"><div><h1>Photography, art direction and moving image.</h1></div><div><p class="lede">Thee Ryder is a multidisciplinary artist based in Bratislava. Fashion, editorial and research-based work, from concept to final delivery.</p><span class="pill">Available for commissions worldwide</span>
-<nav class="index" aria-label="Sections"><a href="/work/#photography"><span class="n">01</span><span class="k">7 projects</span><span class="t">Photography</span></a><a href="/work/#research"><span class="n">02</span><span class="k">3 projects</span><span class="t">Research</span></a><a href="/work/#design"><span class="n">03</span><span class="k">On Behance</span><span class="t">Design</span></a><a href="/info/"><span class="n">04</span><span class="k">About and timeline</span><span class="t">Info</span></a></nav></div></main>
-<script src="/js/site.js" defer></script>
-
+<body>
+<div id="app"></div>
+<script src="content.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
