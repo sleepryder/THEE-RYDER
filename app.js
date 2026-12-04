@@ -1,297 +1,237 @@
 (function () {
-  "use strict";
   var S = window.SITE;
-  var view = document.getElementById("view");
-  var nav = document.getElementById("nav");
-  var pageLabel = document.getElementById("page-label");
-  var preview = document.getElementById("preview");
+  var EXT = 'jpg';                       // расширение картинок проектов
+  var app = document.getElementById('app');
 
-  /* ---------------- helpers ---------------- */
-  function el(tag, cls, html) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (html != null) n.innerHTML = html;
-    return n;
-  }
-  function projectById(id) {
-    return S.projects.filter(function (p) { return p.id === id; })[0];
-  }
-  function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function projImg(slug, n) { return 'images/' + slug + '/' + pad(n) + '.' + EXT; }
 
-  /* ---------------- custom cursor ---------------- */
-  var cursor = document.getElementById("cursor");
-  var cLabel = document.getElementById("cursor-label");
-  var cx = window.innerWidth / 2, cy = window.innerHeight / 2;
-  var tx = cx, ty = cy;
-  window.addEventListener("mousemove", function (e) {
-    tx = e.clientX; ty = e.clientY;
-    if (preview.classList.contains("show")) {
-      preview.style.left = tx + "px";
-      preview.style.top = ty + "px";
-    }
-  });
-  (function loop() {
-    cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2;
-    cursor.style.left = cx + "px"; cursor.style.top = cy + "px";
-    cLabel.style.left = tx + "px"; cLabel.style.top = ty + "px";
-    requestAnimationFrame(loop);
-  })();
-  // delegate hover state for any link-ish element
-  document.addEventListener("mouseover", function (e) {
-    if (e.target.closest("a,[data-link],.work-row,.project-nav span,.contact-line a")) {
-      cursor.classList.add("link");
-    }
-  });
-  document.addEventListener("mouseout", function (e) {
-    if (e.target.closest("a,[data-link],.work-row,.project-nav span,.contact-line a")) {
-      cursor.classList.remove("link");
-    }
-  });
-
-  /* ---------------- preview tile (work menu) ---------------- */
-  function showPreview(src) {
-    if (!src) { hidePreview(); return; }
-    preview.innerHTML = "";
-    var img = new Image(); img.src = src; preview.appendChild(img);
-    preview.style.left = tx + "px"; preview.style.top = ty + "px";
-    preview.classList.add("show");
-  }
-  function hidePreview() { preview.classList.remove("show"); }
-
-  /* ====================================================================
-     PAGE RENDERERS
-     ==================================================================== */
-
-  function renderHome() {
-    var s = el("section", "screen home");
-    var hero = el("div", "home-hero");
-    if (S.home) hero.style.backgroundImage = "url('" + S.home + "')";
-    var w = el("div", "home-welcome");
-    w.textContent = S.welcome || "WELCOME to THEERYDER";
-    s.appendChild(hero);
-    s.appendChild(w);
-    return s;
-  }
-
-  function renderWork() {
-    var s = el("section", "screen work");
-    var list = el("div", "work-list");
-    S.projects.forEach(function (p) {
-      var hasContent = (p.images && p.images.length) || p.blurb;
-      var row = el("a", "work-row" + (hasContent ? "" : " empty"));
-      row.href = "#/work/" + p.id;
-      row.setAttribute("data-link", "");
-      row.innerHTML =
-        '<span class="wno">' + p.no + "</span>" +
-        '<span class="wtitle">' + esc(p.title) + "</span>" +
-        '<span class="tag">' + (hasContent ? "view" : "soon") + "</span>";
-      var cover = (p.images && p.images.length && p.images[0].src) ? p.images[0].src : null;
-      row.addEventListener("mouseenter", function () { showPreview(cover); });
-      row.addEventListener("mouseleave", hidePreview);
-      list.appendChild(row);
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'style') e.setAttribute('style', v);
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
     });
-    s.appendChild(list);
-    return s;
-  }
-
-  function renderProject(id) {
-    var p = projectById(id);
-    if (!p) return renderWork();
-    var s = el("section", "screen project");
-
-    var head = el("div", "project-head");
-    head.appendChild(el("h1", "project-title", esc(p.title)));
-    s.appendChild(head);
-
-    if (p.blurb) s.appendChild(el("p", "project-blurb", esc(p.blurb)));
-
-    if (p.images && p.images.length) {
-      var g = el("div", "project-gallery");
-      p.images.forEach(function (im) {
-        var cell = el("div", "cell" + (im.span === 1 ? "" : " full"));
-        if (im.vimeo) {
-          cell.classList.add("full");
-          cell.style.aspectRatio = "16/9";
-          cell.innerHTML = '<iframe src="https://player.vimeo.com/video/' + im.vimeo +
-            '?title=0&byline=0&portrait=0&dnt=1" style="width:100%;height:100%;border:0" ' +
-            'loading="lazy" title="' + esc(p.title) + ' — video" ' +
-            'allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
-        } else {
-          var img = new Image(); img.src = im.src;
-          img.alt = p.title; img.decoding = "async";
-          cell.appendChild(img);
-        }
-        g.appendChild(cell);
-      });
-      s.appendChild(g);
-    } else {
-      s.appendChild(el("div", "project-empty",
-        "Photographs for this project are coming soon."));
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c === null || c === undefined || c === false) continue;
+      e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
     }
-
-    if (p.credits && p.credits.length) {
-      var cr = el("div", "project-credits");
-      cr.appendChild(el("div", "ttl", "Credits"));
-      p.credits.forEach(function (c) { cr.appendChild(el("div", null, esc(c))); });
-      s.appendChild(cr);
-    }
-
-    // back / next
-    var idx = S.projects.indexOf(p);
-    var next = S.projects[(idx + 1) % S.projects.length];
-    var pn = el("div", "project-nav");
-    var back = el("span", null, "← back to the workpage");
-    back.setAttribute("data-link", "");
-    back.addEventListener("click", function () { go("#/work"); });
-    var nx = el("span", null, "next →");
-    nx.setAttribute("data-link", "");
-    nx.addEventListener("click", function () { go("#/work/" + next.id); });
-    pn.appendChild(back); pn.appendChild(nx);
-    s.appendChild(pn);
-    return s;
+    return e;
   }
 
-  function renderInfo() {
-    var i = S.info;
-    var s = el("section", "screen info");
-    s.appendChild(el("p", "info-bio", esc(i.bio)));
-
-    var cols = el("div", "info-cols");
-
-    var left = el("div");
-    var edu = el("div", "info-block");
-    edu.appendChild(el("div", "info-h", "Art Residencies &amp; Education"));
-    i.education.forEach(function (e) { edu.appendChild(el("div", "info-item", esc(e))); });
-    left.appendChild(edu);
-
-    var ex = el("div", "info-block");
-    ex.appendChild(el("div", "info-h", "Exhibitions &amp; Workshops"));
-    i.exhibitions.forEach(function (e) { ex.appendChild(el("div", "info-item", esc(e))); });
-    left.appendChild(ex);
-
-    var right = el("div");
-    var pub = el("div", "info-block");
-    pub.appendChild(el("div", "info-h", "Publications"));
-    i.publications.forEach(function (e) { pub.appendChild(el("div", "info-item", esc(e))); });
-    right.appendChild(pub);
-
-    var fairs = el("div", "info-block");
-    fairs.appendChild(el("div", "info-h", "Fairs"));
-    i.fairs.forEach(function (e) { fairs.appendChild(el("div", "info-item", esc(e))); });
-    right.appendChild(fairs);
-
-    cols.appendChild(left); cols.appendChild(right);
-    s.appendChild(cols);
-    return s;
+  function img(src, alt) {
+    var i = h('img', { src: src, alt: alt || '', loading: 'lazy' });
+    i.addEventListener('error', function () { i.style.visibility = 'hidden'; });
+    return i;
   }
 
-  function renderContact() {
-    var c = S.contact;
-    var s = el("section", "screen contact");
-    var inner = el("div", "contact-inner");
-    c.lines.forEach(function (line) {
-      var html = esc(line)
-        .replace(S.email, '<a href="mailto:' + S.email + '">' + S.email + "</a>")
-        .replace(S.instagram, '<a href="https://instagram.com/' + S.instagram.replace("@", "") +
-          '" target="_blank" rel="noopener">' + S.instagram + "</a>");
-      inner.appendChild(el("div", "contact-line", html));
-    });
-    s.appendChild(inner);
-    return s;
+  /* ---------- шапка и футер ---------- */
+  function header(active) {
+    var menu = h('div', { class: 'overlay' },
+      h('div', { class: 'top' }, h('a', { class: 'brand', href: '#/', text: S.name }),
+        h('button', { text: 'Close', onclick: function () { menu.classList.remove('open'); } })),
+      h('nav', null,
+        h('a', { href: '#/work', text: 'Work', onclick: close }),
+        h('a', { href: '#/info', text: 'Info', onclick: close }),
+        h('a', { href: '#/contact', text: 'Contact', onclick: close })));
+    function close() { menu.classList.remove('open'); }
+    var hd = h('header', { class: 'hd' },
+      h('a', { class: 'brand', href: '#/', text: S.name }),
+      h('nav', { class: 'nav' },
+        navLink('Work', '#/work', active === 'work'),
+        navLink('Info', '#/info', active === 'info'),
+        navLink('Contact', '#/contact', active === 'contact')),
+      h('button', { class: 'menu-btn', text: 'Menu', onclick: function () { menu.classList.add('open'); } }));
+    var f = document.createDocumentFragment();
+    f.appendChild(hd); f.appendChild(menu);
+    return f;
+  }
+  function navLink(t, href, on) { return h('a', { href: href, class: on ? 'on' : '', text: t }); }
+
+  function footer() {
+    return h('footer', { class: 'ft' },
+      h('div', { class: 'c', text: '© ' + S.name }),
+      h('div', { class: 'l' },
+        h('a', { href: S.links.instagram, target: '_blank', rel: 'noopener', text: 'Instagram' }),
+        h('a', { href: S.links.behance, target: '_blank', rel: 'noopener', text: 'Behance' }),
+        h('a', { href: 'mailto:' + S.email, text: S.email })));
   }
 
-  /* ====================================================================
-     ROUTER
-     ==================================================================== */
-  var LABELS = { home: "", work: "workpage", info: "infopage", contact: "contactpage" };
-
-  function parse() {
-    var h = location.hash.replace(/^#\/?/, "");
-    var parts = h.split("/").filter(Boolean);
-    if (!parts.length) return { page: "home" };
-    if (parts[0] === "work" && parts[1]) return { page: "project", id: parts[1] };
-    return { page: parts[0] };
-  }
-
-  function go(hash) { location.hash = hash; }
-
-  function render() {
-    var r = parse();
-    hidePreview();
-    var node;
-    if (r.page === "project") node = renderProject(r.id);
-    else if (r.page === "work") node = renderWork();
-    else if (r.page === "info") node = renderInfo();
-    else if (r.page === "contact") node = renderContact();
-    else node = renderHome();
-
-    view.innerHTML = "";
-    view.appendChild(node);
+  function page(active, content) {
+    app.innerHTML = '';
+    app.appendChild(header(active));
+    var m = h('main', null);
+    if (Array.isArray(content)) content.forEach(function (c) { m.appendChild(c); }); else m.appendChild(content);
+    app.appendChild(m);
+    app.appendChild(footer());
     window.scrollTo(0, 0);
+  }
 
-    // page label (top-left)
-    var labelKey = r.page === "project" ? "work" : r.page;
-    var lt = LABELS[labelKey] || "";
-    if (r.page === "project") {
-      var pr = projectById(r.id);
-      lt = pr ? pr.title.toLowerCase() : "workpage";
+  /* ---------- главная ---------- */
+  function home() {
+    document.title = 'Thee Ryder';
+    app.innerHTML = '';
+    var d = h('div', { class: 'home', style: "background-image:url('" + S.home.image + "')" },
+      h('a', { class: 'big', href: '#/work', text: S.home.left }),
+      h('a', { class: 'hint', href: '#/work', text: S.home.hint }),
+      h('a', { class: 'big', href: '#/info', text: S.home.right }));
+    app.appendChild(d);
+  }
+
+  /* ---------- work ---------- */
+  function work() {
+    document.title = 'Work. Thee Ryder';
+    var idx = 0, frame = h('div', { class: 'frame' });
+    var cur = img(S.slideshow[0]);
+    frame.appendChild(cur);
+    function go(d) {
+      idx = (idx + d + S.slideshow.length) % S.slideshow.length;
+      frame.innerHTML = ''; frame.appendChild(img(S.slideshow[idx]));
     }
-    pageLabel.textContent = lt;
-    pageLabel.classList.toggle("show", !!lt);
+    var slide = h('div', { class: 'slide' },
+      h('button', { class: 'arrow prev', 'aria-label': 'Previous', text: '←', onclick: function () { go(-1); } }),
+      frame,
+      h('button', { class: 'arrow next', 'aria-label': 'Next', text: '→', onclick: function () { go(1); } }));
+    window.__slideKey = function (e) { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
 
-    // active nav
-    [].forEach.call(nav.querySelectorAll("a"), function (a) {
-      var route = a.getAttribute("data-route");
-      var on = (route === "home" && r.page === "home") ||
-               (route === "work" && (r.page === "work" || r.page === "project")) ||
-               (route === r.page);
-      a.classList.toggle("active", on);
+    var scatter = h('div', { class: 'scatter' });
+    var maxB = 0;
+    var mobile = window.matchMedia('(max-width:760px)').matches;
+    var tiles = S.tiles.slice();
+    if (mobile) {
+      tiles.sort(function (a, b) { return S.mobileOrder.indexOf(a.p) - S.mobileOrder.indexOf(b.p); });
+    }
+    tiles.forEach(function (t) {
+      var pr = S.projects[t.p];
+      maxB = Math.max(maxB, t.y + t.h + 40);
+      var cls = 'tile ' + (t.m[0] === 'wide' ? 'wide' : 'n') + ' ' + t.m[1];
+      var el = h('a', { class: cls, href: '#/p/' + t.p, style: '--x:' + t.x + ';--y:' + t.y + ';--w:' + t.w + ';--h:' + t.h },
+        h('div', { class: 'im' }, img(t.cover, pr.name)),
+        h('div', { class: 'lb', text: pr.label }));
+      scatter.appendChild(el);
     });
-
-    requestAnimationFrame(function () {
-      node.classList.add("in");
-    });
+    if (!mobile) scatter.style.height = 'calc(' + maxB + ' * var(--s))';
+    page('work', [slide, scatter]);
   }
 
-  // nav clicks
-  [].forEach.call(nav.querySelectorAll("a"), function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      var route = a.getAttribute("data-route");
-      go(route === "home" ? "#/" : "#/" + route);
+  /* ---------- галереи ---------- */
+  function gallery(rowsList, slug, counter) {
+    var g = h('div', { class: 'gal' });
+    rowsList.forEach(function (r) {
+      var row = h('div', { class: 'row' + (r.length >= 3 ? ' many' : '') });
+      r.forEach(function (sz) {
+        var p = sz.split('x'), ratio = (p[0] / p[1]).toFixed(4);
+        counter.n++;
+        row.appendChild(h('div', { class: 'im', style: '--r:' + ratio }, img(projImg(slug, counter.n))));
+      });
+      g.appendChild(row);
     });
-  });
-
-  window.addEventListener("hashchange", render);
-
-  /* ====================================================================
-     LOADING SEQUENCE
-     ==================================================================== */
-  function runLoader(done) {
-    var loader = document.getElementById("loader");
-    var p = document.getElementById("loader-text");
-    if (sessionStorage.getItem("tr_seen")) { loader.classList.add("done"); done(); return; }
-    var words = "YOU ARE JUST WAITING AND TIME PASSES...".split(" ");
-    p.innerHTML = words.map(function (w) { return '<span class="lt">' + w + "</span>"; }).join(" ");
-    var spans = p.querySelectorAll(".lt");
-    spans.forEach(function (sp, i) {
-      setTimeout(function () { sp.classList.add("on"); }, 180 + i * 260);
-    });
-    var total = 180 + spans.length * 260 + 900;
-    setTimeout(function () {
-      loader.classList.add("done");
-      sessionStorage.setItem("tr_seen", "1");
-      done();
-    }, total);
+    return g;
   }
 
-  // preload home image so the reveal is clean
-  if (S.home) { var hi = new Image(); hi.src = S.home; }
+  function credits(pr) {
+    var cols = h('div', { class: 'cols', style: '--n:' + pr.credits.length });
+    pr.credits.forEach(function (c) {
+      cols.appendChild(h('div', null, h('div', { class: 'lab', text: c[0] }), h('div', { class: 'tx pre', text: c[1] })));
+    });
+    return h('section', { class: 'cred' }, h('h2', { text: 'Credits' }), cols);
+  }
 
-  runLoader(function () {
-    if (!location.hash) location.hash = "#/";
-    render();
-  });
-  // render immediately too (so it's ready behind the loader)
-  render();
+  function endRow(slug) {
+    var order = S.order, i = order.indexOf(slug);
+    var next = order[(i + 1) % order.length];
+    return h('div', { class: 'endrow' },
+      h('a', { href: '#/', text: 'Home' }),
+      h('a', { href: '#/p/' + next, text: S.projects[next].name + ' →' }));
+  }
+
+  /* ---------- проект ---------- */
+  function project(slug) {
+    var pr = S.projects[slug];
+    if (!pr) { location.hash = '#/work'; return; }
+    document.title = pr.name + '. Thee Ryder';
+    var counter = { n: 0 }, parts = [];
+    if (slug === 'univ') return university(slug, pr);
+    if (pr.sections) {
+      pr.sections.forEach(function (s, i) {
+        var sec = h('section', { class: 'arch' + (i === 0 ? ' first' : '') },
+          h('div', { class: 'hdr' }, h('h2', { text: s.title }), s.meta ? h('div', { class: 'meta', text: s.meta }) : null),
+          gallery(s.rows, slug, counter));
+        parts.push(sec);
+      });
+    } else {
+      var g = gallery(pr.gallery, slug, counter); g.classList.add('proj-top'); parts.push(g);
+    }
+    parts.push(credits(pr), endRow(slug));
+    page('work', parts);
+  }
+
+  function university(slug, pr) {
+    var counter = { n: 0 }, parts = [h('p', { class: 'u-intro', text: pr.intro })];
+    pr.blocks.forEach(function (b) {
+      var hd = h('div', { class: 'u-hd' }, h('h2', { text: b.title }), b.year ? h('div', { class: 'yr', text: b.year }) : null);
+      var meta = h('div', { class: 'u-meta' });
+      b.meta.forEach(function (m) { meta.appendChild(h('div', { class: 'r' }, h('div', { class: 'k', text: m[0] }), h('div', { class: 'v', text: m[1] }))); });
+      parts.push(h('section', { class: 'u-block' }, hd, gallery(b.rows, slug, counter),
+        h('div', { class: 'u-body' }, meta, h('div', { class: 'u-text pre', text: b.text }))));
+    });
+    parts.push(endRow(slug));
+    page('work', parts);
+  }
+
+  /* ---------- info ---------- */
+  function info() {
+    document.title = 'Info. Thee Ryder';
+    var I = S.info, parts = [];
+    parts.push(h('div', { class: 'i-top' },
+      h('div', { class: 'i-bio pre', text: I.bio }),
+      h('div', { class: 'i-links' },
+        h('a', { href: S.links.instagram, target: '_blank', rel: 'noopener', text: 'Instagram @theeryder' }),
+        h('a', { href: S.links.behance, target: '_blank', rel: 'noopener', text: 'Behance' }),
+        h('a', { href: 'mailto:' + S.email, text: S.email }))));
+    I.sections.forEach(function (sec) {
+      var grid = h('div', { class: 'grid' + (sec.plain ? ' plain' : '') });
+      sec.items.forEach(function (it) {
+        if (sec.plain) grid.appendChild(h('div', { class: 'cell' }, h('div', { class: 't', text: it })));
+        else if (sec.pair) grid.appendChild(h('div', { class: 'cell pair' }, h('div', { class: 'd', text: it[0] }), h('div', { class: 't', text: it[1] })));
+        else grid.appendChild(h('div', { class: 'cell' }, h('div', { class: 'd', text: it[0] }), h('div', { class: 't', text: it[1] }), it[2] ? h('div', { class: 's', text: it[2] }) : null));
+      });
+      parts.push(h('section', { class: 'sec' }, h('h2', { text: sec.title }), grid));
+    });
+    page('info', parts);
+  }
+
+  /* ---------- contact ---------- */
+  function contact() {
+    document.title = 'Contact. Thee Ryder';
+    page('contact', h('div', { class: 'contact' },
+      h('a', { class: 'mail', href: 'mailto:' + S.email, text: S.email }),
+      h('div', { class: 'row3' },
+        h('a', { href: S.links.instagram, target: '_blank', rel: 'noopener', text: '@theeryder' }),
+        h('a', { href: S.links.behance, target: '_blank', rel: 'noopener', text: 'Design cases' }),
+        h('a', { href: S.links.web, text: 'theeryder.com' }))));
+  }
+
+  /* ---------- маршрутизация ---------- */
+  function route() {
+    window.__slideKey = null;
+    var hsh = location.hash.replace(/^#\/?/, '');
+    var p = hsh.split('/');
+    if (!hsh || hsh === '') return home();
+    if (p[0] === 'work') return work();
+    if (p[0] === 'info') return info();
+    if (p[0] === 'contact') return contact();
+    if (p[0] === 'p' && p[1]) return project(p[1]);
+    return home();
+  }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('keydown', function (e) { if (window.__slideKey) window.__slideKey(e); });
+  route();
 })();
