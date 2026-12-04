@@ -191,15 +191,22 @@
       k++; left -= size;
       var row = h('div', { class: 'row' + (size >= 3 ? ' many' : '') });
       for (var j = 0; j < size; j++) {
-        var im = img(urls[at++]);
+        var url = urls[at++];
+        var im = img(url);
+        im.removeAttribute('loading');
         var cell = h('div', { class: 'im', style: '--r:1.5' }, im);
-        (function (cell, im) {
-          function fit() {
-            if (im.naturalWidth && im.naturalHeight) cell.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(4));
+        (function (cell, im, url) {
+          function setR(w, hh) {
+            if (w && hh) cell.style.setProperty('--r', (w / hh).toFixed(4));
           }
+          function fit() { setR(im.naturalWidth, im.naturalHeight); }
           im.addEventListener('load', fit);
           if (im.complete) fit();
-        })(cell, im);
+          var probe = new Image();
+          probe.onload = function () { setR(probe.naturalWidth, probe.naturalHeight); };
+          probe.src = url;
+          if (probe.complete) setR(probe.naturalWidth, probe.naturalHeight);
+        })(cell, im, url);
         row.appendChild(cell);
       }
       g.appendChild(row);
