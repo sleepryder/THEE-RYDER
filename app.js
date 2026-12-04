@@ -4,7 +4,7 @@
   var app = document.getElementById('app');
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function projImg(folder, n) { return 'images/' + folder + '/' + pad(n) + '.' + EXT; }
+  function projImg(folder, n, ext) { return 'images/' + folder + '/' + pad(n) + '.' + (ext || EXT); }
 
   function h(tag, attrs) {
     var e = document.createElement(tag);
@@ -45,13 +45,22 @@
     var hd = h('header', { class: 'hd' },
       h('a', { class: 'brand', href: '#/', text: S.name }),
       h('nav', { class: 'nav' },
-        navLink('Work', '#/work', active === 'work'),
+        workMenu(active === 'work'),
         navLink('Info', '#/info', active === 'info'),
         navLink('Contact', '#/contact', active === 'contact')),
       h('button', { class: 'menu-btn', text: 'Menu', onclick: function () { menu.classList.add('open'); } }));
     var f = document.createDocumentFragment();
     f.appendChild(hd); f.appendChild(menu);
     return f;
+  }
+  function workMenu(on) {
+    var list = h('div', { class: 'dd-list' });
+    S.order.forEach(function (slug) {
+      list.appendChild(h('a', { href: '#/p/' + slug, text: S.projects[slug].name }));
+    });
+    list.addEventListener('click', function () { dd.classList.remove('open'); });
+    var dd = h('div', { class: 'dd' }, navLink('Work', '#/work', on), list);
+    return dd;
   }
   function navLink(t, href, on) { return h('a', { href: href, class: on ? 'on' : '', text: t }); }
 
@@ -88,13 +97,16 @@
   /* ---------- work ---------- */
   function work() {
     document.title = 'Work. Thee Ryder';
-    var idx = 0, frame = h('div', { class: 'frame' });
-    var cur = img(S.slideshow[0]);
-    frame.appendChild(cur);
+    var idx = 0, frame = h('div', { class: 'frame' }), slides = [];
+    function show() { frame.innerHTML = ''; if (slides.length) frame.appendChild(img(slides[idx])); }
     function go(d) {
-      idx = (idx + d + S.slideshow.length) % S.slideshow.length;
-      frame.innerHTML = ''; frame.appendChild(img(S.slideshow[idx]));
+      if (!slides.length) return;
+      idx = (idx + d + slides.length) % slides.length;
+      show();
     }
+    Promise.all(S.slideFolders.map(function (f) { return findOne(f, 1); })).then(function (list) {
+      slides = list.filter(Boolean); show();
+    });
     var slide = h('div', { class: 'slide' },
       h('button', { class: 'arrow prev', 'aria-label': 'Previous', text: '←', onclick: function () { go(-1); } }),
       frame,
@@ -113,8 +125,11 @@
       maxB = Math.max(maxB, t.y + t.h + 40);
       var cls = 'tile ' + (t.m[0] === 'wide' ? 'wide' : 'n') + ' ' + t.m[1];
       var el = h('a', { class: cls, href: '#/p/' + t.p, style: '--x:' + t.x + ';--y:' + t.y + ';--w:' + t.w + ';--h:' + t.h },
-        h('div', { class: 'im' }, img(t.cover, pr.name)),
+        h('div', { class: 'im' }),
         h('div', { class: 'lb', text: pr.label }));
+      (function (box, f) {
+        findOne(f, 1).then(function (u) { if (u) box.appendChild(img(u, pr.name)); });
+      })(el.firstChild, pr.folder || pr.blocks[0].folder);
       scatter.appendChild(el);
     });
     if (!mobile) scatter.style.height = 'calc(' + maxB + ' * var(--s))';
@@ -123,16 +138,59 @@
 
   /* ---------- галереи ---------- */
   var PATTERN = [1, 2, 3, 2];            // сколько фото в строке, по кругу
-  function gallery(count, folder, counter) {
+  var EXTS = ['webp', 'jpg', 'jpeg', 'png'];
+  var found = {};
+
+  function exists(url) {
+    return fetch(url, { method: 'HEAD' }).then(function (r) { return r.ok; }, function () { return null; });
+  }
+  function findOne(folder, n) {
+    var i = 0, failed = false;
+    function next() {
+      if (i >= EXTS.length) return Promise.resolve(failed ? undefined : null);
+      var u = projImg(folder, n, EXTS[i++]);
+      return exists(u).then(function (ok) {
+        if (ok === null) { failed = true; return undefined; }
+        return ok ? u : next();
+      });
+    }
+    return next();
+  }
+  // Находит файлы folder/01.ext, 02.ext ... подряд, пока они есть (ext: webp, jpg, jpeg, png)
+  function findImages(folder, fallbackCount, fallbackExt) {
+    if (found[folder]) return found[folder];
+    var out = [], BATCH = 12, MAX = 120;
+    function batch(start) {
+      var ps = [];
+      for (var n = start; n < start + BATCH && n <= MAX; n++) ps.push(findOne(folder, n));
+      return Promise.all(ps).then(function (list) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] === undefined) return 'nofetch';
+          if (list[i] === null) return 'done';
+          out.push(list[i]);
+        }
+        return start + BATCH > MAX ? 'done' : batch(start + BATCH);
+      });
+    }
+    found[folder] = batch(1).then(function (st) {
+      if (st === 'nofetch' && fallbackCount) {
+        out = [];
+        for (var n = 1; n <= fallbackCount; n++) out.push(projImg(folder, n, fallbackExt));
+      }
+      return out;
+    });
+    return found[folder];
+  }
+
+  function gallery(urls) {
     var g = h('div', { class: 'gal' });
-    var left = count, k = 0;
+    var left = urls.length, k = 0, at = 0;
     while (left > 0) {
       var size = Math.min(PATTERN[k % PATTERN.length], left);
       k++; left -= size;
       var row = h('div', { class: 'row' + (size >= 3 ? ' many' : '') });
       for (var j = 0; j < size; j++) {
-        counter.n++;
-        var im = img(projImg(folder, counter.n));
+        var im = img(urls[at++]);
         var cell = h('div', { class: 'im', style: '--r:1.5' }, im);
         (function (cell, im) {
           im.addEventListener('load', function () {
@@ -163,38 +221,52 @@
   }
 
   /* ---------- проект ---------- */
+  var routeToken = 0;
   function project(slug) {
     var pr = S.projects[slug];
     if (!pr) { location.hash = '#/work'; return; }
     document.title = pr.name + '. Thee Ryder';
-    var counter = { n: 0 }, parts = [];
     if (slug === 'univ') return university(slug, pr);
-    if (pr.sections) {
-      pr.sections.forEach(function (s, i) {
-        var sec = h('section', { class: 'arch' + (i === 0 ? ' first' : '') },
-          h('div', { class: 'hdr' }, h('h2', { text: s.title }), s.meta ? h('div', { class: 'meta', text: s.meta }) : null),
-          gallery(s.count, pr.folder, counter));
-        parts.push(sec);
-      });
-    } else {
-      var g = gallery(pr.count, pr.folder, counter); g.classList.add('proj-top'); parts.push(g);
-    }
-    parts.push(credits(pr), endRow(slug));
-    page('work', parts);
+    var token = routeToken;
+    findImages(pr.folder, pr.count, pr.ext).then(function (urls) {
+      if (token !== routeToken) return;
+      var parts = [];
+      if (pr.sections) {
+        var weights = pr.sections.map(function (x) { return x.count; });
+        var sum = weights.reduce(function (a, b) { return a + b; }, 0), at = 0;
+        pr.sections.forEach(function (sec, i) {
+          var n = i === pr.sections.length - 1 ? urls.length - at : Math.round(urls.length * weights[i] / sum);
+          var chunk = urls.slice(at, at + n); at += n;
+          var meta = sec.meta ? sec.meta.replace(/\d+ photographs/, chunk.length + ' photographs') : null;
+          parts.push(h('section', { class: 'arch' + (i === 0 ? ' first' : '') },
+            h('div', { class: 'hdr' }, h('h2', { text: sec.title }), meta ? h('div', { class: 'meta', text: meta }) : null),
+            gallery(chunk)));
+        });
+      } else {
+        var g = gallery(urls); g.classList.add('proj-top'); parts.push(g);
+      }
+      parts.push(credits(pr), endRow(slug));
+      page('work', parts);
+    });
   }
 
   function university(slug, pr) {
-    var parts = [h('p', { class: 'u-intro', text: pr.intro })];
-    pr.blocks.forEach(function (b) {
-      var counter = { n: 0 };
-      var hd = h('div', { class: 'u-hd' }, h('h2', { text: b.title }), b.year ? h('div', { class: 'yr', text: b.year }) : null);
-      var meta = h('div', { class: 'u-meta' });
-      b.meta.forEach(function (m) { meta.appendChild(h('div', { class: 'r' }, h('div', { class: 'k', text: m[0] }), h('div', { class: 'v', text: m[1] }))); });
-      parts.push(h('section', { class: 'u-block' }, hd, b.count ? gallery(b.count, b.folder, counter) : null,
-        h('div', { class: 'u-body' }, meta, h('div', { class: 'u-text pre', text: b.text }))));
+    var token = routeToken;
+    Promise.all(pr.blocks.map(function (b) {
+      return b.folder ? findImages(b.folder, b.count, b.ext) : Promise.resolve([]);
+    })).then(function (lists) {
+      if (token !== routeToken) return;
+      var parts = [h('p', { class: 'u-intro', text: pr.intro })];
+      pr.blocks.forEach(function (b, bi) {
+        var hd = h('div', { class: 'u-hd' }, h('h2', { text: b.title }), b.year ? h('div', { class: 'yr', text: b.year }) : null);
+        var meta = h('div', { class: 'u-meta' });
+        b.meta.forEach(function (m) { meta.appendChild(h('div', { class: 'r' }, h('div', { class: 'k', text: m[0] }), h('div', { class: 'v', text: m[1] }))); });
+        parts.push(h('section', { class: 'u-block' }, hd, lists[bi].length ? gallery(lists[bi]) : null,
+          h('div', { class: 'u-body' }, meta, h('div', { class: 'u-text pre', text: b.text }))));
+      });
+      parts.push(endRow(slug));
+      page('work', parts);
     });
-    parts.push(endRow(slug));
-    page('work', parts);
   }
 
   /* ---------- info ---------- */
@@ -220,6 +292,15 @@
   }
 
   /* ---------- contact ---------- */
+  function fitMail() {
+    var m = document.querySelector('.contact .mail');
+    if (!m) return;
+    var box = m.parentNode, avail = box.clientWidth - parseFloat(getComputedStyle(box).paddingLeft) - parseFloat(getComputedStyle(box).paddingRight);
+    m.style.fontSize = '60px';
+    var size = Math.floor(60 * avail / m.scrollWidth);
+    m.style.fontSize = Math.min(size, 140) + 'px';
+  }
+  window.addEventListener('resize', fitMail);
   function contact() {
     document.title = 'Contact. Thee Ryder';
     page('contact', h('div', { class: 'contact' },
@@ -228,10 +309,13 @@
         h('a', { href: S.links.instagram, target: '_blank', rel: 'noopener', text: '@theeryder' }),
         h('a', { href: S.links.behance, target: '_blank', rel: 'noopener', text: 'Design cases' }),
         h('a', { href: S.links.web, text: 'theeryder.com' }))));
+    fitMail();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMail);
   }
 
   /* ---------- маршрутизация ---------- */
   function route() {
+    routeToken++;
     window.__slideKey = null;
     var hsh = location.hash.replace(/^#\/?/, '');
     var p = hsh.split('/');

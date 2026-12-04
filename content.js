@@ -12,13 +12,6 @@ window.SITE = {
   "right": "Info",
   "hint": "click to explore theeryder.com"
  },
- "slideshow": [
-  "images/office/01.jpg",
-  "images/schiz/01.jpg",
-  "images/spomyn/01.jpg",
-  "images/mimicry/01.jpg",
-  "images/picture/01.jpg"
- ],
  "order": [
   "office",
   "spomyn",
@@ -48,7 +41,8 @@ window.SITE = {
     ]
    ],
    "folder": "office",
-   "count": 12
+   "count": 14,
+   "ext": "webp"
   },
   "spomyn": {
    "name": "Spomyn",
@@ -88,7 +82,8 @@ window.SITE = {
     ]
    ],
    "folder": "schiz",
-   "count": 25
+   "count": 33,
+   "ext": "webp"
   },
   "mimicry": {
    "name": "Mimicry",
@@ -104,7 +99,8 @@ window.SITE = {
     ]
    ],
    "folder": "mimicry",
-   "count": 9
+   "count": 16,
+   "ext": "webp"
   },
   "mesh": {
    "name": "Mesh",
@@ -132,17 +128,17 @@ window.SITE = {
    "sections": [
     {
      "title": "2022 and later",
-     "count": 8
+     "count": 14
     },
     {
      "title": "2021",
-     "meta": "Early work  /  4 photographs",
-     "count": 4
+     "meta": "Early work  /  7 photographs",
+     "count": 7
     },
     {
      "title": "2020",
-     "meta": "Early work  /  10 photographs",
-     "count": 10
+     "meta": "Early work  /  16 photographs",
+     "count": 16
     }
    ],
    "credits": [
@@ -156,7 +152,8 @@ window.SITE = {
     ]
    ],
    "folder": "archive",
-   "count": 22
+   "count": 37,
+   "ext": "webp"
   },
   "iamnot": {
    "name": "I am not but I am",
@@ -272,7 +269,6 @@ window.SITE = {
  "tiles": [
   {
    "p": "office",
-   "cover": "images/office/01.jpg",
    "x": 40,
    "y": 0,
    "w": 668,
@@ -284,7 +280,6 @@ window.SITE = {
   },
   {
    "p": "mimicry",
-   "cover": "images/mimicry/01.jpg",
    "x": 1038,
    "y": 120,
    "w": 322,
@@ -296,7 +291,6 @@ window.SITE = {
   },
   {
    "p": "mesh",
-   "cover": "images/mesh/01.jpg",
    "x": 180,
    "y": 567,
    "w": 322,
@@ -308,7 +302,6 @@ window.SITE = {
   },
   {
    "p": "univ",
-   "cover": "images/liminal/01.jpg",
    "x": 640,
    "y": 647,
    "w": 681,
@@ -320,7 +313,6 @@ window.SITE = {
   },
   {
    "p": "archive",
-   "cover": "images/archive/01.jpg",
    "x": 100,
    "y": 1197,
    "w": 322,
@@ -332,7 +324,6 @@ window.SITE = {
   },
   {
    "p": "iamnot",
-   "cover": "images/picture/01.jpg",
    "x": 660,
    "y": 1297,
    "w": 641,
@@ -344,7 +335,6 @@ window.SITE = {
   },
   {
    "p": "schiz",
-   "cover": "images/schiz/01.jpg",
    "x": 40,
    "y": 1867,
    "w": 668,
@@ -356,7 +346,6 @@ window.SITE = {
   },
   {
    "p": "spomyn",
-   "cover": "images/spomyn/01.jpg",
    "x": 900,
    "y": 1967,
    "w": 322,
@@ -554,5 +543,12 @@ window.SITE = {
     "pair": true
    }
   ]
- }
+ },
+ "slideFolders": [
+  "office",
+  "schiz",
+  "spomyn",
+  "mimicry",
+  "picture"
+ ]
 };
