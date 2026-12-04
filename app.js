@@ -185,8 +185,9 @@
   function gallery(urls) {
     var g = h('div', { class: 'gal' });
     var left = urls.length, k = 0, at = 0;
+    var pattern = window.matchMedia('(max-width:760px)').matches ? [1, 2] : PATTERN;
     while (left > 0) {
-      var size = Math.min(PATTERN[k % PATTERN.length], left);
+      var size = Math.min(pattern[k % pattern.length], left);
       k++; left -= size;
       var row = h('div', { class: 'row' + (size >= 3 ? ' many' : '') });
       for (var j = 0; j < size; j++) {
