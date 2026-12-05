@@ -235,7 +235,7 @@ window.SITE = {
      ],
      "text": "“Optical Error” is a thesis work grown from an encounter with a family archive: a collection of Soviet educational slide films produced in 1982, belonging to the artist’s grandfather. The point of departure was a question about the nature of error in photography: when does a technical flaw, a distortion or a failure cease to be a defect and become a meaningful element that speaks to the nature of the image itself?\n\nThe research moved through five sequential experimental stages: the study of lighting conditions in a photographic studio (control and its deliberate collapse); an analytical examination of the slides as physical objects through projection and a magnifying glass; the production of contact prints; work with large-format photographic paper; and finally the generation of new images through inversion, overexposure and digital manipulation. At each stage the artist intervened intentionally in the process of fixing and reproduction: a projected beam carried the body of a person, a magnifying glass concentrated light to the point of physically burning the film, contact prints translated the image into a state of barely visible shadow or abstract trace. Destruction as a method of production.\n\nThe grandfather’s slides carry a double dimension: a Soviet astronomy curriculum (images of satellites, the lunar surface, orbital stations) and a personal family history stored in a fragile, ageing medium. The final visual series presents images in which error becomes form: burn marks on paper echo the lunar surfaces depicted in the slides themselves, creating a closed loop between the content of the archive and the physical traces of its destruction.",
      "folder": "optical",
-     "count": 24
+     "count": 21
     },
     {
      "title": "Real Price of a Crisp",
@@ -544,11 +544,16 @@ window.SITE = {
    }
   ]
  },
- "slideFolders": [
-  "office",
-  "schiz",
-  "spomyn",
-  "mimicry",
-  "picture"
+ "slides": [
+  "images/slides/01.jpg",
+  "images/schiz/04.webp",
+  "images/picture/02.jpg",
+  "images/office/03.webp",
+  "images/spomyn/06.jpg",
+  "images/mimicry/03.webp",
+  "images/archive/06.webp",
+  "images/picture/07.jpg",
+  "images/schiz/07.webp",
+  "images/mesh/03.jpg"
  ]
 };
