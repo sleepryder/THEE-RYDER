@@ -87,31 +87,39 @@
   function home() {
     document.title = 'Thee Ryder';
     app.innerHTML = '';
-    var d = h('div', { class: 'home', style: "background-image:url('" + S.home.image + "')" },
-      h('a', { class: 'big', href: '#/work', text: S.home.left }),
-      h('a', { class: 'hint', href: '#/work', text: S.home.hint }),
-      h('a', { class: 'big', href: '#/info', text: S.home.right }));
+    function enter() { location.hash = '#/work'; }
+    var d = h('div', { class: 'home', role: 'link', tabindex: '0', 'aria-label': 'Enter site', style: "background-image:url('" + S.home.image + "')", onclick: enter,
+      onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); } } },
+      h('span', { class: 'big', text: S.home.left }),
+      h('span', { class: 'hint', text: S.home.hint }),
+      h('a', { class: 'big', href: '#/info', text: S.home.right, onclick: function (e) { e.stopPropagation(); } }));
     app.appendChild(d);
   }
 
   /* ---------- work ---------- */
   function work() {
     document.title = 'Work. Thee Ryder';
-    var idx = 0, frame = h('div', { class: 'frame' }), slides = [];
+    var idx = 0, frame = h('div', { class: 'frame' }), slides = (S.slides || []).slice(), timer = null;
     function show() { frame.innerHTML = ''; if (slides.length) frame.appendChild(img(slides[idx])); }
-    function go(d) {
+    function stop() { if (timer) { clearInterval(timer); timer = null; } window.__slideStop = null; }
+    function go(d, manual) {
       if (!slides.length) return;
+      if (manual) stop();
       idx = (idx + d + slides.length) % slides.length;
       show();
     }
-    Promise.all(S.slideFolders.map(function (f) { return findOne(f, 1); })).then(function (list) {
-      slides = list.filter(Boolean); show();
-    });
+    show();
+    slides.forEach(function (u) { var p = new Image(); p.src = u; });
+    timer = setInterval(function () { go(1); }, 5000);
+    window.__slideStop = stop;
     var slide = h('div', { class: 'slide' },
-      h('button', { class: 'arrow prev', 'aria-label': 'Previous', text: '←', onclick: function () { go(-1); } }),
+      h('button', { class: 'arrow prev', 'aria-label': 'Previous', text: '←', onclick: function () { go(-1, true); } }),
       frame,
-      h('button', { class: 'arrow next', 'aria-label': 'Next', text: '→', onclick: function () { go(1); } }));
-    window.__slideKey = function (e) { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
+      h('button', { class: 'arrow next', 'aria-label': 'Next', text: '→', onclick: function () { go(1, true); } }));
+    var tx = null;
+    slide.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+    slide.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1, true); });
+    window.__slideKey = function (e) { if (e.key === 'ArrowLeft') go(-1, true); if (e.key === 'ArrowRight') go(1, true); };
 
     var scatter = h('div', { class: 'scatter' });
     var maxB = 0;
@@ -327,6 +335,7 @@
   function route() {
     routeToken++;
     window.__slideKey = null;
+    if (window.__slideStop) window.__slideStop();
     var hsh = location.hash.replace(/^#\/?/, '');
     var p = hsh.split('/');
     if (!hsh || hsh === '') { if (location.hash) history.replaceState(null, '', location.pathname + location.search); return home(); }
