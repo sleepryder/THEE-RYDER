@@ -190,12 +190,19 @@
     return found[folder];
   }
 
-  function gallery(urls) {
+  function gallery(urls, opt) {
+    opt = opt || {};
     var g = h('div', { class: 'gal' });
     var left = urls.length, k = 0, at = 0;
-    var pattern = window.matchMedia('(max-width:760px)').matches ? [1, 2] : PATTERN;
+    var mob = window.matchMedia('(max-width:760px)').matches;
+    var pattern = mob ? [1, 2] : (opt.pattern || PATTERN);
+    var start = mob ? [] : (opt.start || []);
+    var tail = opt.tail || 0;
     while (left > 0) {
-      var size = Math.min(pattern[k % pattern.length], left);
+      var size;
+      if (left <= tail) size = 1;
+      else if (k < start.length) size = Math.min(start[k], left - tail);
+      else size = Math.min(pattern[(k - start.length) % pattern.length], left - tail);
       k++; left -= size;
       var row = h('div', { class: 'row' + (size >= 3 ? ' many' : '') });
       for (var j = 0; j < size; j++) {
@@ -261,7 +268,7 @@
             gallery(chunk)));
         });
       } else {
-        var g = gallery(urls); g.classList.add('proj-top'); parts.push(g);
+        var g = gallery(urls, { pattern: pr.pattern, start: pr.patternStart, tail: pr.tail }); g.classList.add('proj-top'); parts.push(g);
       }
       parts.push(credits(pr), endRow(slug));
       page('work', parts);
