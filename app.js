@@ -198,9 +198,11 @@
     var pattern = mob ? [1, 2] : (opt.pattern || PATTERN);
     var start = mob ? [] : (opt.start || []);
     var tail = opt.tail || 0;
+    var rowsList = (!mob && opt.rows) ? opt.rows : null;
     while (left > 0) {
       var size;
-      if (left <= tail) size = 1;
+      if (rowsList) size = Math.min(rowsList[k] || rowsList[rowsList.length - 1], left);
+      else if (left <= tail) size = 1;
       else if (k < start.length) size = Math.min(start[k], left - tail);
       else size = Math.min(pattern[(k - start.length) % pattern.length], left - tail);
       k++; left -= size;
@@ -268,7 +270,7 @@
             gallery(chunk)));
         });
       } else {
-        var g = gallery(urls, { pattern: pr.pattern, start: pr.patternStart, tail: pr.tail }); g.classList.add('proj-top'); parts.push(g);
+        var g = gallery(urls, { pattern: pr.pattern, start: pr.patternStart, tail: pr.tail, rows: pr.rows }); g.classList.add('proj-top'); parts.push(g);
       }
       parts.push(credits(pr), endRow(slug));
       page('work', parts);
