@@ -13,6 +13,7 @@ window.SITE = {
   "hint": "click to explore theeryder.com"
  },
  "order": [
+  "onenight",
   "office",
   "spomyn",
   "schiz",
@@ -264,13 +265,53 @@ window.SITE = {
     }
    ],
    "folder": null
+  },
+  "onenight": {
+   "name": "One Night a Year and Where the Cycle Ends",
+   "label": "One Night a Year\nand Where the Cycle Ends",
+   "credits": [
+    [
+     "Brand",
+     "Blessure\n@blessure2020"
+    ],
+    [
+     "Models",
+     "Petra Greschnerová\n@petra_greschnerova\n\n@ceresnove_dieta\nStalker Agency\n@stalker_agency"
+    ],
+    [
+     "Location",
+     "Múzeum Antona Stankovského"
+    ]
+   ],
+   "folder": "onenight",
+   "count": 38,
+   "ext": "webp",
+   "patternStart": [
+    1
+   ],
+   "pattern": [
+    2,
+    3
+   ],
+   "tail": 1
   }
  },
  "tiles": [
   {
+   "p": "onenight",
+   "x": 652,
+   "y": 0,
+   "w": 668,
+   "h": 403,
+   "m": [
+    "wide",
+    "r"
+   ]
+  },
+  {
    "p": "office",
    "x": 40,
-   "y": 0,
+   "y": 480,
    "w": 668,
    "h": 403,
    "m": [
@@ -281,7 +322,7 @@ window.SITE = {
   {
    "p": "mimicry",
    "x": 1038,
-   "y": 120,
+   "y": 600,
    "w": 322,
    "h": 403,
    "m": [
@@ -292,7 +333,7 @@ window.SITE = {
   {
    "p": "mesh",
    "x": 180,
-   "y": 567,
+   "y": 1047,
    "w": 322,
    "h": 403,
    "m": [
@@ -303,7 +344,7 @@ window.SITE = {
   {
    "p": "univ",
    "x": 640,
-   "y": 647,
+   "y": 1127,
    "w": 681,
    "h": 403,
    "m": [
@@ -314,7 +355,7 @@ window.SITE = {
   {
    "p": "archive",
    "x": 100,
-   "y": 1197,
+   "y": 1677,
    "w": 322,
    "h": 403,
    "m": [
@@ -325,7 +366,7 @@ window.SITE = {
   {
    "p": "iamnot",
    "x": 660,
-   "y": 1297,
+   "y": 1777,
    "w": 641,
    "h": 403,
    "m": [
@@ -336,7 +377,7 @@ window.SITE = {
   {
    "p": "schiz",
    "x": 40,
-   "y": 1867,
+   "y": 2347,
    "w": 668,
    "h": 403,
    "m": [
@@ -347,7 +388,7 @@ window.SITE = {
   {
    "p": "spomyn",
    "x": 900,
-   "y": 1967,
+   "y": 2447,
    "w": 322,
    "h": 403,
    "m": [
@@ -357,6 +398,7 @@ window.SITE = {
   }
  ],
  "mobileOrder": [
+  "onenight",
   "office",
   "spomyn",
   "schiz",
@@ -498,7 +540,7 @@ window.SITE = {
     "items": [
      [
       "Craft",
-      "Lighting, colour grading, retouching, set pa"
+      "Lighting, animatics, colour grading, retouching, set PA"
      ],
      [
       "Photo and video",
@@ -509,12 +551,16 @@ window.SITE = {
       "Figma, Framer, UI/UX, design systems, developer handoff"
      ],
      [
-      "Code and AI",
-      "HTML, CSS, JavaScript, Git and GitHub, Claude skills, MCP, ComfyUI"
+      "Code",
+      "HTML, CSS, JavaScript, Git and GitHub, Claude skills, MCP"
+     ],
+     [
+      "AI",
+      "Claude for storyboards, briefs, specs and image generation"
      ],
      [
       "3D",
-      "Unreal Engine, Blender, Houdini (basic), Nuke, 3ds Max"
+      "Unreal Engine (basic): scenes, lighting, animatics"
      ],
      [
       "Other",
@@ -546,6 +592,7 @@ window.SITE = {
  },
  "slides": [
   "images/slides/01.jpg",
+  "images/onenight/37.webp",
   "images/schiz/04.webp",
   "images/picture/02.jpg",
   "images/office/03.webp",
